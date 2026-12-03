@@ -3,12 +3,25 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, feature/project-setup]
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17-trixie
+        env:
+          POSTGRES_DB: knowledge_engine_test
+          POSTGRES_USER: knowledge_engine
+          POSTGRES_PASSWORD: knowledge_engine_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U knowledge_engine -d knowledge_engine_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://knowledge_engine:knowledge_engine_test@127.0.0.1:5432/knowledge_engine_test
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
