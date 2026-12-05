@@ -83,7 +83,9 @@ def test_postgres_ingestion_end_to_end():
     migrate(url)
 
     app = create_app()
-    app.dependency_overrides[get_settings] = lambda: Settings(database_url=SecretStr(url))
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        database_url=SecretStr(url), openai_api_key=SecretStr("")
+    )
     title = f"Integration {uuid4()}"
     content = "FastAPI enables stable HTTP integrations. " * 50 + "End."
     payload = {"title": title, "content": content}

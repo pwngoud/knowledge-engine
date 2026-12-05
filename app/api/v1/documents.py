@@ -4,19 +4,27 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi.security import HTTPAuthorizationCredentials
 
+from app.core.auth import authenticated_tenant, bearer_auth
 from app.core.config import Settings, get_settings
-from app.documents.repository import DocumentRepository
-from app.schemas.document import DocumentCreate, DocumentSummary
+from app.documents.embeddings import EmbeddingError
+from app.documents.repository import DocumentRepository, StorageNotConfigured
+from app.schemas.document import DocumentCreate, DocumentSearch, DocumentSummary, SearchHit
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 
-def repository(settings: Annotated[Settings, Depends(get_settings)]) -> DocumentRepository:
-    if settings.database_url is None:
-        raise HTTPException(status_code=503, detail="Document storage is not configured")
-    return DocumentRepository(settings.database_url.get_secret_value())
+def repository(
+    settings: Annotated[Settings, Depends(get_settings)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_auth)],
+) -> DocumentRepository:
+    tenant_id = authenticated_tenant(settings, credentials)
+    try:
+        return DocumentRepository.from_settings(settings, tenant_id)
+    except StorageNotConfigured as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 Repository = Annotated[DocumentRepository, Depends(repository)]
@@ -40,9 +48,22 @@ def ingest_document(
         summary, created = store.ingest(document)
     except psycopg.Error as exc:
         raise storage_unavailable(exc) from exc
+    except EmbeddingError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     if not created:
         response.status_code = status.HTTP_200_OK
     return summary
+
+
+@router.post("/search")
+def search_documents(request: DocumentSearch, store: Repository) -> list[SearchHit]:
+    """Search chunks by meaning, keywords, or both."""
+    try:
+        return store.search(request)
+    except psycopg.Error as exc:
+        raise storage_unavailable(exc) from exc
+    except EmbeddingError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @router.get("/{document_id}")

@@ -29,8 +29,11 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      APP_ENV: development
+      APP_ENV: ${APP_ENV:-development}
       DATABASE_URL: postgresql://knowledge_engine:knowledge_engine_dev@db:5432/knowledge_engine
+      TENANT_API_KEYS:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_ANSWER_MODEL: ${OPENAI_ANSWER_MODEL:-gpt-4.1-mini}
     depends_on:
       migrate:
         condition: service_completed_successfully

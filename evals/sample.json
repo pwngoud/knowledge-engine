@@ -1,0 +1,45 @@
+{
+  "documents": {
+    "archive": {
+      "title": "Evaluation sample - archive export",
+      "content": "Archive export retention is 30 days. A completed archive job provides a download link."
+    },
+    "backup": {
+      "title": "Evaluation sample - database backup",
+      "content": "Database backup retention is 14 days. A new snapshot is taken every six hours."
+    },
+    "identity": {
+      "title": "Evaluation sample - workspace authentication",
+      "content": "Workspace authentication uses SAML single sign-on. Workspace owners can rotate recovery codes."
+    }
+  },
+  "cases": {
+    "archive_retention": {
+      "question": "What is archive export retention?",
+      "evidence": [{"document": "archive", "position": 0}],
+      "required_phrases": ["30 days"]
+    },
+    "backup_retention": {
+      "question": "What is database backup retention?",
+      "evidence": [{"document": "backup", "position": 0}],
+      "required_phrases": ["14 days"]
+    },
+    "retention_comparison": {
+      "question": "Compare archive export retention and database backup retention.",
+      "evidence": [
+        {"document": "archive", "position": 0},
+        {"document": "backup", "position": 0}
+      ],
+      "required_phrases": ["30 days", "14 days"]
+    },
+    "workspace_authentication": {
+      "question": "What is workspace authentication?",
+      "evidence": [{"document": "identity", "position": 0}],
+      "required_phrases": ["SAML"]
+    },
+    "unsupported_firmware_question": {
+      "question": "Which hardware security tokens support firmware recovery?",
+      "evidence": []
+    }
+  }
+}

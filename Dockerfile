@@ -3,7 +3,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.9.5 /uv /uvx /bin/
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH"
 COPY pyproject.toml README.md ./
-RUN uv sync --no-dev --no-install-project
+RUN UV_HTTP_TIMEOUT=120 UV_CONCURRENT_DOWNLOADS=4 uv sync --no-dev --no-install-project
 COPY app ./app
 RUN useradd --create-home appuser
 USER appuser
