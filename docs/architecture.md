@@ -49,4 +49,7 @@ existing documents to `default` and enforces uniqueness per tenant.
 The evaluation CLI uses the same authenticated HTTP routes as other clients.
 It checks ranked chunks and cited answers against labeled examples.
 
-The health endpoint reports liveness. Readiness checks are pending.
+The health endpoint reports liveness. The readiness endpoint checks that the
+configured database has the schema required for document operations and, in
+production, that tenant authentication is configured. Compose uses readiness
+for its API health check.

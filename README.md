@@ -16,6 +16,7 @@ uv run uvicorn app.main:app --reload
 - Swagger: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
 - Health: http://localhost:8000/api/v1/health
+- Database readiness: http://localhost:8000/api/v1/ready
 
 ```bash
 curl http://localhost:8000/api/v1/health
@@ -26,6 +27,8 @@ curl http://localhost:8000/api/v1/health
 
 The development stack runs FastAPI and PostgreSQL 17 with pgvector. It applies the
 initial schema before starting the API. Both published ports bind to localhost.
+Compose checks readiness against the migrated database. The liveness endpoint
+can still respond when PostgreSQL is down.
 
 ```bash
 docker compose up --build
@@ -197,6 +200,12 @@ already accessible to the tenant. Each case lists its expected document labels
 and zero-based chunk positions. Use an empty evidence list for a question the
 service should leave unanswered.
 
+## PHP, Java, and Node.js clients
+
+The [REST integration examples](examples/README.md) show how to authenticate
+with a tenant key, ingest a document, search for chunks, and request an answer
+with citations.
+
 ## Development checks
 
 ```bash
@@ -219,6 +228,6 @@ sets it automatically.
 - [x] MCP client and server
 - [x] Authentication and tenant isolation
 - [x] Retrieval and answer evaluation
-- [ ] PHP, Java and Node.js integration examples
+- [x] PHP, Java and Node.js integration examples
 
 See [architecture notes](docs/architecture.md).

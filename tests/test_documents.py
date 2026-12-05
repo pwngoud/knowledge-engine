@@ -90,6 +90,7 @@ def test_postgres_ingestion_end_to_end():
     content = "FastAPI enables stable HTTP integrations. " * 50 + "End."
     payload = {"title": title, "content": content}
     with TestClient(app) as client:
+        assert client.get("/api/v1/ready").json() == {"status": "ok"}
         first = client.post("/api/v1/documents", json=payload)
         assert first.status_code == 201, first.text
         item = first.json()
